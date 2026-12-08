@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #08090D;
+    --bg-secondary: #11121A;
+    --gold-metallic: #D6AC55;
+    --gold-champagne: #F2D28A;
+    --text-white: #F5F5F5;
+    --accent-violet: #8B5CF6;
+    --accent-cyan: #00D9FF;
+  }
+
+  html {
+    background-color: #08090D;
+    color: #F5F5F5;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: #08090D;
+    color: #F5F5F5;
+    overflow-x: hidden;
+    margin: 0;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-heading {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom subtle metallic scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #D6AC55, #8B5CF6);
+  border-radius: 9999px;
+}
+
+/* Metallic gold text gradient */
+.text-gold-gradient {
+  background: linear-gradient(
+    135deg,
+    #F2D28A 0%,
+    #D6AC55 38%,
+    #FFF4D2 52%,
+    #C49338 75%,
+    #F2D28A 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glassmorphism surfaces */
+.glass-obsidian {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 18, 26, 0.78) 0%,
+    rgba(8, 9, 13, 0.92) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-nav {
+  background: rgba(8, 9, 13, 0.76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Subtle gold hairline border */
+.border-gold-subtle {
+  border: 1px solid rgba(214, 172, 85, 0.22);
+}
+
+.border-gold-glow {
+  border: 1px solid rgba(242, 210, 138, 0.45);
+  box-shadow: 0 0 28px rgba(214, 172, 85, 0.14), inset 0 0 18px rgba(214, 172, 85, 0.06);
+}
+
+/* Traveling light shimmer */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Editorial clip-path helpers */
+.clip-reveal-initial {
+  clip-path: inset(12% 0% 12% 0% round 18px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
