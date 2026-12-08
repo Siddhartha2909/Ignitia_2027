@@ -8,15 +8,32 @@ import authRoutes from "./routes/authRoutes.js";
 import registrationRoutes from "./routes/registrationRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import { handleRazorpayWebhook } from "./controllers/paymentController.js";
-import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
+import { AppError, errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { getJwtSecret } from "./utils/generateToken.js";
 
+const DEFAULT_LOCAL_ORIGINS = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080",
+  "http://localhost:8081",
+  "http://127.0.0.1:8081",
+];
+
 function parseAllowedOrigins() {
-  const rawOrigins = process.env.FRONTEND_URL || "http://localhost:5173";
-  return rawOrigins
+  const rawOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.CORS_ORIGINS,
+  ]
+    .filter(Boolean)
+    .join(",");
+
+  const configuredOrigins = rawOrigins
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+
+  return Array.from(new Set([...configuredOrigins, ...DEFAULT_LOCAL_ORIGINS]));
 }
 
 export function createApp() {
@@ -31,10 +48,11 @@ export function createApp() {
         if (!origin) {
           return callback(null, true);
         }
-        if (allowedOrigins.includes(origin)) {
+        const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+        if (allowedOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
-        return callback(new Error("Origin not allowed by CORS"));
+        return callback(new AppError("Origin not allowed by CORS", 403));
       },
       credentials: true,
     })
