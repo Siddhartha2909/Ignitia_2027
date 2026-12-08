@@ -21,6 +21,7 @@ function parseAllowedOrigins() {
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
   const allowedOrigins = parseAllowedOrigins();
 
   app.use(

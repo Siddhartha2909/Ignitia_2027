@@ -52,26 +52,42 @@ export function generateToken(userId) {
   return jwt.sign({ id: String(userId) }, getJwtSecret(), { expiresIn });
 }
 
-export function getCookieOptions() {
+function resolveCookieSecurity() {
   const isProduction = process.env.NODE_ENV === "production";
+  const secureOverride = process.env.COOKIE_SECURE?.trim().toLowerCase();
+  const secure =
+    secureOverride === "true"
+      ? true
+      : secureOverride === "false"
+        ? false
+        : isProduction;
+
+  return {
+    secure,
+    sameSite: isProduction ? "strict" : "lax",
+  };
+}
+
+export function getCookieOptions() {
   const expiresIn = process.env.JWT_EXPIRES_IN?.trim() || "1d";
+  const { secure, sameSite } = resolveCookieSecurity();
 
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "strict" : "lax",
+    secure,
+    sameSite,
     path: "/",
     maxAge: parseDurationToMs(expiresIn),
   };
 }
 
 export function getClearCookieOptions() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const { secure, sameSite } = resolveCookieSecurity();
 
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "strict" : "lax",
+    secure,
+    sameSite,
     path: "/",
   };
 }
