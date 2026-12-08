@@ -11,14 +11,7 @@ import { handleRazorpayWebhook } from "./controllers/paymentController.js";
 import { AppError, errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { getJwtSecret } from "./utils/generateToken.js";
 
-const DEFAULT_LOCAL_ORIGINS = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  "http://localhost:8080",
-  "http://127.0.0.1:8080",
-  "http://localhost:8081",
-  "http://127.0.0.1:8081",
-];
+const LOCALHOST_ORIGIN_REGEX = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 function parseAllowedOrigins() {
   const rawOrigins = [
@@ -28,12 +21,10 @@ function parseAllowedOrigins() {
     .filter(Boolean)
     .join(",");
 
-  const configuredOrigins = rawOrigins
+  return rawOrigins
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
-
-  return Array.from(new Set([...configuredOrigins, ...DEFAULT_LOCAL_ORIGINS]));
 }
 
 export function createApp() {
@@ -49,7 +40,10 @@ export function createApp() {
           return callback(null, true);
         }
         const normalizedOrigin = origin.trim().replace(/\/+$/, "");
-        if (allowedOrigins.includes(normalizedOrigin)) {
+        if (
+          LOCALHOST_ORIGIN_REGEX.test(normalizedOrigin) ||
+          allowedOrigins.includes(normalizedOrigin)
+        ) {
           return callback(null, true);
         }
         return callback(new AppError("Origin not allowed by CORS", 403));
