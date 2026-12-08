@@ -84,7 +84,7 @@ Production mode:
 npm start
 ```
 
-The API runs on `http://localhost:5000` by default.
+The deployed API runs at `https://ignitia-2027-5tso.onrender.com` (and locally on port `5000` by default).
 
 ---
 
@@ -93,8 +93,8 @@ The API runs on `http://localhost:5000` by default.
 1. **Registration (`POST /api/auth/register`)** creates a user with `role: "participant"` hardcoded (any `role` supplied by the client is ignored). Passwords are hashed with `bcryptjs` (salt rounds: `12`).
 2. **Login (`POST /api/auth/login`)** verifies email + password via `bcrypt.compare()`, checks `isActive === true`, signs a JWT containing `{ id }`, and sets it in an `HttpOnly` cookie named `ignitia_token`:
    - `httpOnly: true` (inaccessible to client-side JavaScript / XSS)
-   - `secure: true` when `NODE_ENV=production`
-   - `sameSite`: `"lax"` in development, `"strict"` in production
+   - `secure: true` when `NODE_ENV=production` (or overridden via `COOKIE_SECURE`)
+   - `sameSite`: `"lax"` in development, `"none"` in production HTTPS for cross-origin frontends (or overridden via `COOKIE_SAME_SITE`)
    - `maxAge`: matched to `JWT_EXPIRES_IN`
 3. **Protected Requests (`GET /api/auth/me`, etc.)** pass through `protect` (`authMiddleware.js`), which verifies the cookie JWT and loads the live user record from MongoDB (ensuring deactivated accounts or updated roles take effect immediately).
 4. **Role Authorization (`allowRoles(...)`)** checks `req.user.role` from the verified database user (`participant`, `coordinator`, or `admin`).
@@ -105,7 +105,7 @@ The API runs on `http://localhost:5000` by default.
 
 ## API Endpoints
 
-Base URL: `http://localhost:5000/api`
+Base URL: `https://ignitia-2027-5tso.onrender.com/api`
 
 ### 1. Health Check
 
@@ -239,7 +239,7 @@ All errors return a consistent JSON structure:
 
 ## Frontend Integration Notes (For Later)
 
-When connecting the React/Vite frontend to `http://localhost:5000/api`:
+When connecting the React/Vite frontend to `https://ignitia-2027-5tso.onrender.com/api`:
 
 - **`fetch`**: pass `credentials: "include"` on all auth/protected requests.
 - **Axios**: set `withCredentials: true`.
@@ -261,9 +261,9 @@ npm test
 
 ### Manual Testing with Postman / Hoppscotch
 
-1. Ensure MongoDB is running and `MONGO_URI` is set in `backend/.env`.
-2. Start the server with `npm run dev`.
-3. Run Tests 1–8 against `http://localhost:5000/api`:
+1. Ensure MongoDB is running and `MONGO_URI` is set (in Render environment variables or `backend/.env`).
+2. Start the server (or use the deployed Render backend).
+3. Run Tests 1–8 against `https://ignitia-2027-5tso.onrender.com/api`:
    - `GET /api/health`
    - `POST /api/auth/register`
    - `POST /api/auth/register` (same email -> `409 Conflict`)

@@ -62,9 +62,19 @@ function resolveCookieSecurity() {
         ? false
         : isProduction;
 
+  const sameSiteOverride = process.env.COOKIE_SAME_SITE?.trim().toLowerCase();
+  const sameSite =
+    sameSiteOverride === "strict" ||
+    sameSiteOverride === "lax" ||
+    sameSiteOverride === "none"
+      ? sameSiteOverride
+      : isProduction && secure
+        ? "none"
+        : "lax";
+
   return {
     secure,
-    sameSite: isProduction ? "strict" : "lax",
+    sameSite,
   };
 }
 

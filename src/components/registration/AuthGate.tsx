@@ -50,7 +50,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onAuthenticated }) => {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError('Unable to reach the IGNITIA backend server. Ensure it is running on port 5000.');
+        setError('Unable to reach the IGNITIA backend server. Please try again in a moment.');
       }
     } finally {
       setSubmitting(false);

@@ -29,7 +29,7 @@ docker compose up -d --build
 
 Services started:
 - **`frontend`** (`http://localhost:8080`) — Nginx serving the built Vite SPA and proxying `/api/*` to the backend
-- **`backend`** (`http://localhost:5000`) — Node.js / Express REST API
+- **`backend`** (`https://ignitia-2027-5tso.onrender.com`, or `http://localhost:5000` locally) — Node.js / Express REST API
 - **`mongo`** — MongoDB 7 with persistent volume `mongo_data`
 
 ### 3. Verify Running Stack
