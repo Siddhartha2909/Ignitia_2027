@@ -1,6 +1,6 @@
 [[redirects]]
   from = "/api/*"
-  to = "https://onrender.com"
+  to = "https://ignitia-2027-5tso.onrender.com /api/:splat"
   status = 200
   force = true
 
