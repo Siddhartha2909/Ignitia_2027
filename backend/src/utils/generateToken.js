@@ -53,14 +53,17 @@ export function generateToken(userId) {
 }
 
 function resolveCookieSecurity() {
-  const isProduction = process.env.NODE_ENV === "production";
+  const isHostedHttps =
+    process.env.NODE_ENV === "production" ||
+    process.env.RENDER === "true" ||
+    Boolean(process.env.RENDER_EXTERNAL_URL);
   const secureOverride = process.env.COOKIE_SECURE?.trim().toLowerCase();
   const secure =
     secureOverride === "true"
       ? true
       : secureOverride === "false"
         ? false
-        : isProduction;
+        : isHostedHttps;
 
   const sameSiteOverride = process.env.COOKIE_SAME_SITE?.trim().toLowerCase();
   const sameSite =
@@ -68,7 +71,7 @@ function resolveCookieSecurity() {
     sameSiteOverride === "lax" ||
     sameSiteOverride === "none"
       ? sameSiteOverride
-      : isProduction && secure
+      : isHostedHttps && secure
         ? "none"
         : "lax";
 

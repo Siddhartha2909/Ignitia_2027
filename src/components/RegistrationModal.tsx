@@ -432,9 +432,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                           setConfirmationReceipt(receipt);
                           setStep('CONFIRMATION');
                         }}
-                        onSessionExpired={() => {
+                        onSessionExpired={(message?: string) => {
                           setAuthUser(null);
-                          setStep('FORM');
+                          setAuthCheckError(
+                            message ||
+                              'Your login session expired. Please sign in again to continue.'
+                          );
                         }}
                       />
                     )}

@@ -29,6 +29,7 @@ export interface RazorpayCheckoutOptions {
     name?: string;
     email?: string;
     contact?: string;
+    method?: 'upi' | 'card' | 'netbanking';
   };
   notes?: Record<string, string>;
   theme?: {

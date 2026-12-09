@@ -6,7 +6,9 @@ import type {
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'https://ignitia-2027-5tso.onrender.com/api';
+  (import.meta.env.DEV
+    ? '/api'
+    : 'https://ignitia-2027-5tso.onrender.com/api');
 
 export class ApiError extends Error {
   status: number;

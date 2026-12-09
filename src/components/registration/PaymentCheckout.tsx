@@ -32,8 +32,14 @@ interface PaymentCheckoutProps {
   onPaymentMethodChange: (method: PaymentMethod) => void;
   onBack: () => void;
   onPaymentConfirmed: (receipt: RegistrationConfirmationReceipt) => void;
-  onSessionExpired: () => void;
+  onSessionExpired: (message?: string) => void;
 }
+
+const RAZORPAY_METHOD_MAP: Record<PaymentMethod, 'upi' | 'card' | 'netbanking'> = {
+  UPI: 'upi',
+  CARD: 'card',
+  NET_BANKING: 'netbanking',
+};
 
 export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
   payload,
@@ -95,6 +101,7 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
           name: payload.participant.fullName,
           email: payload.participant.email,
           contact: payload.participant.phone,
+          method: RAZORPAY_METHOD_MAP[payload.paymentMethod],
         },
         notes: {
           registrationCode: orderData.registration.registrationCode,
@@ -172,7 +179,9 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
             setPaymentStatus('FAILED');
             if (err instanceof ApiError) {
               if (err.status === 401) {
-                onSessionExpired();
+                onSessionExpired(
+                  'Your login session expired or browser cookies were blocked. Please sign in again.'
+                );
                 return;
               }
               setErrorMessage(err.message);
@@ -216,7 +225,9 @@ export const PaymentCheckout: React.FC<PaymentCheckoutProps> = ({
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {
-          onSessionExpired();
+          onSessionExpired(
+            'Your login session expired or browser cookies were blocked. Please sign in again.'
+          );
           return;
         }
         setErrorMessage(err.message);

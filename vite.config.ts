@@ -55,6 +55,29 @@ function ignitiaFramesPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), ignitiaFramesPlugin()],
+  server: {
+    proxy: {
+      '/api': {
+        target:
+          process.env.VITE_API_PROXY_TARGET ||
+          'https://ignitia-2027-5tso.onrender.com',
+        changeOrigin: true,
+        secure: true,
+        configure(proxy) {
+          proxy.on('proxyRes', (proxyRes) => {
+            const setCookie = proxyRes.headers['set-cookie'];
+            if (Array.isArray(setCookie)) {
+              proxyRes.headers['set-cookie'] = setCookie.map((cookie) =>
+                cookie
+                  .replace(/;\s*Secure/gi, '')
+                  .replace(/;\s*SameSite=None/gi, '; SameSite=Lax')
+              );
+            }
+          });
+        },
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {
